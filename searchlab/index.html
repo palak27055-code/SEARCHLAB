@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEARCHLAB – Interactive Algorithm Visualization</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#home">SEARCHLAB</a>
+  <nav><a href="#explorer">Explorer</a><a href="#compare">Compare</a><a href="#about">About</a></nav>
+</header>
+<main>
+<section id="home" class="hero">
+  <h1>Watch your Java algorithms run, one step at a time.</h1>
+  <p>SEARCHLAB turns the searching and sorting programs from the <code>dsa-with-java</code> repo into step-by-step visualizations. Pick an algorithm, enter your own array, and step forward or back through every comparison.</p>
+  <div class="facts" id="facts"></div>
+  <div class="demo" id="heroDemo" aria-hidden="true"></div>
+</section>
+
+<section id="explorer" class="explorer">
+  <aside class="side">
+    <input id="q" type="search" placeholder="Search algorithms" aria-label="Search algorithms">
+    <div class="chips" id="chips"></div>
+    <div id="list" class="list"></div>
+  </aside>
+  <div id="work" class="work" hidden>
+    <div class="row"><h2 id="wTitle"></h2><span id="wJava" class="tag"></span></div>
+    <div class="inputs">
+      <label>Array <input id="arrIn" spellcheck="false"></label>
+      <label id="tgtWrap">Target <input id="tgtIn" size="6" spellcheck="false"></label>
+      <label>Size <input id="sizeIn" type="number" min="1" max="40" value="12"></label>
+      <button id="rand">Random</button><button id="example">Example</button><button id="load" class="primary">Load</button>
+    </div>
+    <p id="err" class="err" role="alert"></p>
+    <div id="cells" class="cells" aria-live="polite"></div>
+    <p id="msg" class="msg"></p>
+    <div class="controls">
+      <button id="prev">Previous</button><button id="play" class="primary">Play</button><button id="next">Next</button>
+      <button id="reset">Reset</button><button id="restart">Restart</button><button id="all">Run complete algorithm</button>
+      <label class="speed">Speed <input id="speed" type="range" min="1" max="10" value="5"></label>
+    </div>
+    <div class="panels">
+      <div class="card"><h3>Observed (this run)</h3><dl id="obs"></dl><p class="note">Counts come from the steps you are watching. They are not benchmarks.</p></div>
+      <div class="card"><h3>Theoretical complexity</h3><dl id="theory"></dl></div>
+      <div class="card wide"><h3>Explanation</h3><div id="learn"></div></div>
+      <div class="card wide"><h3>Pseudocode</h3><pre id="pseudo"></pre></div>
+    </div>
+  </div>
+  <div id="empty" class="work empty"><p>Choose an algorithm from the list to open its workspace.</p></div>
+</section>
+
+<section id="compare">
+  <h2>Compare on identical input</h2>
+  <p class="mut">Each row runs on its own copy of the same array. The numbers are real counts from this page, not estimates.</p>
+  <button id="cmpRun" class="primary">Run with a new random array</button>
+  <div id="cmp"></div>
+</section>
+
+<section id="about">
+  <h2>About and documentation</h2>
+  <p>Your Java programs live in <code>java-original/</code> and are unchanged. Browsers cannot run Java, so each algorithm is re-implemented in JavaScript (<code>js/searching.js</code>, <code>js/sorting.js</code>). The page never runs Java; every module lists the Java file it was ported from.</p>
+  <p>Where the original Java has a bug (for example <code>InfiniteArray</code> and <code>RBS</code>), the JavaScript version implements the correct behaviour and says so in the module notes.</p>
+  <p>Searching and sorting material follows Kunal Kushwaha's DSA course and problem set; the original code and teaching belong to their creators.</p>
+</section>
+</main>
+<script src="js/searching.js"></script><script src="js/sorting.js"></script>
+<script src="js/validate.js"></script><script src="js/engine.js"></script>
+<script src="js/catalog.js"></script><script src="js/app.js"></script>
+</body>
+</html>

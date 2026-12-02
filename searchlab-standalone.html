@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEARCHLAB – Interactive Algorithm Visualization</title>
+<style>
+:root{--bg:#0b0e1a;--panel:#131829;--panel2:#1a2036;--line:#27304d;--text:#e4e7f5;--mut:#8b93b4;--ind:#6366f1;--vio:#8b5cf6;--ok:#34d399;--warn:#f59e0b;--bad:#f87171;
+--sans:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--mono:ui-monospace,"Cascadia Code",Consolas,monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:60px}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 var(--sans)}
+h1,h2,h3{line-height:1.2;margin:0 0 .5rem}h1{font-size:clamp(1.7rem,4vw,2.6rem);max-width:20ch;letter-spacing:-.02em}h2{font-size:1.4rem}h3{font-size:.95rem;color:var(--mut);font-weight:600}
+code,pre,input{font-family:var(--mono)}code{background:var(--panel2);padding:1px 5px;border-radius:4px;font-size:.88em}
+a{color:#a5b4fc}main{max-width:1180px;margin:0 auto;padding:0 20px 60px}
+.top{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:12px 24px;background:rgba(11,14,26,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{font-weight:700;letter-spacing:.08em;text-decoration:none;color:var(--text)}nav a{margin-left:18px;text-decoration:none;color:var(--mut)}nav a:hover{color:var(--text)}
+.hero{padding:56px 0 36px}.hero p{max-width:62ch;color:var(--mut)}
+.facts{display:flex;gap:28px;flex-wrap:wrap;margin:22px 0}.facts b{display:block;font-size:1.6rem}.facts span{color:var(--mut);font-size:.85rem}
+.demo{display:flex;gap:6px;flex-wrap:wrap}
+.explorer{display:grid;grid-template-columns:270px 1fr;gap:22px;align-items:start;margin-top:10px}
+.side{position:sticky;top:64px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+input,button,select{font:inherit;color:var(--text)}
+input{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 9px;max-width:100%}
+.side input{width:100%}.chips{display:flex;gap:6px;margin:10px 0}
+button{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer}button:hover:not(:disabled){border-color:var(--ind)}button:disabled{opacity:.4;cursor:default}
+button.primary,.chip.on{background:var(--ind);border-color:var(--ind);color:#fff}
+.chip{padding:3px 10px;border-radius:99px;font-size:.82rem}
+:focus-visible{outline:2px solid var(--vio);outline-offset:2px}
+.list{display:flex;flex-direction:column;gap:4px;max-height:60vh;overflow:auto}
+.item{text-align:left;background:none;border-color:transparent;display:flex;flex-direction:column}.item small{color:var(--mut);font-size:.76rem}
+.item.on{background:var(--panel2);border-color:var(--ind)}
+.work{min-width:0}.empty{display:grid;place-items:center;min-height:200px;border:1px dashed var(--line);border-radius:10px;color:var(--mut)}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.tag{font:.78rem var(--mono);color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:2px 10px}
+.inputs{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:12px 0}.inputs label{display:flex;flex-direction:column;font-size:.8rem;color:var(--mut);gap:3px}#arrIn{width:min(380px,80vw)}#sizeIn{width:70px}
+.err{color:var(--bad);min-height:1.4em;margin:4px 0}
+.cells{display:flex;flex-wrap:wrap;gap:8px;padding:22px 14px 14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:120px}
+.cell{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:46px;transition:opacity .2s}
+.cell .i{font:.72rem var(--mono);color:var(--mut)}.cell .v{width:100%;text-align:center;padding:9px 6px;border:1px solid var(--line);background:var(--panel2);border-radius:7px;font:600 .95rem var(--mono);transition:background .2s,border-color .2s,transform .2s}
+.cell .m{font:.7rem var(--mono);color:var(--vio);min-height:1em}
+.cell.in .v{border-color:var(--ind)}.cell.out{opacity:.3}.cell.cur .v{background:#2b2f66;border-color:#a5b4fc;transform:translateY(-3px)}
+.cell.mid .v{border-color:var(--vio);background:#34285f}.cell.sorted .v{border-color:var(--ok);color:var(--ok)}.cell.found .v{background:#0f3d33;border-color:var(--ok);color:var(--ok)}
+.msg{min-height:3em;padding:10px 14px;border-left:3px solid var(--vio);background:var(--panel);border-radius:0 8px 8px 0;margin:12px 0}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.speed{display:flex;gap:8px;align-items:center;color:var(--mut);margin-left:6px}.speed input{padding:0}
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}.card.wide{grid-column:1/-1}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0}dt{color:var(--mut)}dd{margin:0;font-family:var(--mono)}
+pre{margin:0;white-space:pre-wrap;color:#c7d2fe;background:var(--bg);padding:12px;border-radius:8px;border:1px solid var(--line)}
+.note,.mut{color:var(--mut);font-size:.85rem}#learn p{margin:.3rem 0}#learn b{color:#c7d2fe}
+section{padding-top:36px}table{border-collapse:collapse;width:100%;margin-top:14px;display:block;overflow-x:auto}th,td{padding:8px 14px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{color:var(--mut);font-weight:600}
+@media(max-width:820px){.explorer{grid-template-columns:1fr}.side{position:static}.list{max-height:240px}.panels{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+[hidden]{display:none!important}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#home">SEARCHLAB</a>
+  <nav><a href="#explorer">Explorer</a><a href="#compare">Compare</a><a href="#about">About</a></nav>
+</header>
+<main>
+<section id="home" class="hero">
+  <h1>Watch your Java algorithms run, one step at a time.</h1>
+  <p>SEARCHLAB turns the searching and sorting programs from the <code>dsa-with-java</code> repo into step-by-step visualizations. Pick an algorithm, enter your own array, and step forward or back through every comparison.</p>
+  <div class="facts" id="facts"></div>
+  <div class="demo" id="heroDemo" aria-hidden="true"></div>
+</section>
+
+<section id="explorer" class="explorer">
+  <aside class="side">
+    <input id="q" type="search" placeholder="Search algorithms" aria-label="Search algorithms">
+    <div class="chips" id="chips"></div>
+    <div id="list" class="list"></div>
+  </aside>
+  <div id="work" class="work" hidden>
+    <div class="row"><h2 id="wTitle"></h2><span id="wJava" class="tag"></span></div>
+    <div class="inputs">
+      <label>Array <input id="arrIn" spellcheck="false"></label>
+      <label id="tgtWrap">Target <input id="tgtIn" size="6" spellcheck="false"></label>
+      <label>Size <input id="sizeIn" type="number" min="1" max="40" value="12"></label>
+      <button id="rand">Random</button><button id="example">Example</button><button id="load" class="primary">Load</button>
+    </div>
+    <p id="err" class="err" role="alert"></p>
+    <div id="cells" class="cells" aria-live="polite"></div>
+    <p id="msg" class="msg"></p>
+    <div class="controls">
+      <button id="prev">Previous</button><button id="play" class="primary">Play</button><button id="next">Next</button>
+      <button id="reset">Reset</button><button id="restart">Restart</button><button id="all">Run complete algorithm</button>
+      <label class="speed">Speed <input id="speed" type="range" min="1" max="10" value="5"></label>
+    </div>
+    <div class="panels">
+      <div class="card"><h3>Observed (this run)</h3><dl id="obs"></dl><p class="note">Counts come from the steps you are watching. They are not benchmarks.</p></div>
+      <div class="card"><h3>Theoretical complexity</h3><dl id="theory"></dl></div>
+      <div class="card wide"><h3>Explanation</h3><div id="learn"></div></div>
+      <div class="card wide"><h3>Pseudocode</h3><pre id="pseudo"></pre></div>
+    </div>
+  </div>
+  <div id="empty" class="work empty"><p>Choose an algorithm from the list to open its workspace.</p></div>
+</section>
+
+<section id="compare">
+  <h2>Compare on identical input</h2>
+  <p class="mut">Each row runs on its own copy of the same array. The numbers are real counts from this page, not estimates.</p>
+  <button id="cmpRun" class="primary">Run with a new random array</button>
+  <div id="cmp"></div>
+</section>
+
+<section id="about">
+  <h2>About and documentation</h2>
+  <p>Your Java programs live in <code>java-original/</code> and are unchanged. Browsers cannot run Java, so each algorithm is re-implemented in JavaScript (<code>js/searching.js</code>, <code>js/sorting.js</code>). The page never runs Java; every module lists the Java file it was ported from.</p>
+  <p>Where the original Java has a bug (for example <code>InfiniteArray</code> and <code>RBS</code>), the JavaScript version implements the correct behaviour and says so in the module notes.</p>
+  <p>Searching and sorting material follows Kunal Kushwaha's DSA course and problem set; the original code and teaching belong to their creators.</p>
+</section>
+</main>
+<script>
+/* SEARCHLAB – searching algorithms. Each run(arr, target) returns {steps, result, text}.
+   The input array is never mutated; every step stores its own snapshot. */
+(function (g) {
+  'use strict';
+  const SL = (g.SL = g.SL || {});
+
+  // Recorder: collects immutable step snapshots plus running counters.
+  function rec(arr) {
+    const steps = [], st = { cmp: 0, swaps: 0 };
+    const push = (msg, p) => steps.push(Object.assign({ arr: arr.slice(), msg, cmp: st.cmp, swaps: st.swaps }, p));
+    push('Initial array. Press Next or Play.', {});
+    return { steps, st, push };
+  }
+  function finish(r, result, text, found) {
+    r.push(text, { done: true, found: found === undefined ? -1 : found });
+    return { steps: r.steps, result, text };
+  }
+
+  // Shared binary-search loop (ports BinarySearch / OrderAgnostic / StartEnd).
+  // dir = 1 ascending, -1 descending. mode: 'find' | 'first' | 'last'.
+  function bs(r, arr, t, o) {
+    o = o || {};
+    let s = o.lo === undefined ? 0 : o.lo, e = o.hi === undefined ? arr.length - 1 : o.hi;
+    const dir = o.dir || 1, mode = o.mode || 'find';
+    let ans = -1;
+    while (s <= e) {
+      const m = s + ((e - s) >> 1), v = arr[m];
+      r.st.cmp++;
+      const at = { start: s, end: e, mid: m, hl: [m] };
+      if (v === t) {
+        ans = m;
+        if (mode === 'find') { r.push(`arr[${m}] = ${v} equals ${t}. Found at index ${m}.`, at); return { ans, s, e }; }
+        if (mode === 'first') { r.push(`arr[${m}] = ${v} matches. Save index ${m}, but an earlier duplicate may exist, so search the left half (end = mid − 1).`, at); e = m - 1; }
+        else { r.push(`arr[${m}] = ${v} matches. Save index ${m}, but a later duplicate may exist, so search the right half (start = mid + 1).`, at); s = m + 1; }
+      } else {
+        const left = dir === 1 ? t < v : t > v; // which side can still contain the target
+        const why = `${v} is ${v > t ? 'greater' : 'less'} than ${t}` + (dir === -1 ? ' (array is descending, so the direction flips)' : '');
+        r.push(`arr[${m}]: ${why}. ` + (left ? 'Discard the right half (end = mid − 1).' : 'Discard the left half (start = mid + 1).'), at);
+        if (left) e = m - 1; else s = m + 1;
+      }
+    }
+    return { ans, s, e };
+  }
+
+  function linear(arr, t) {
+    const r = rec(arr); let ans = -1;
+    for (let i = 0; i < arr.length; i++) {
+      r.st.cmp++;
+      const hit = arr[i] === t;
+      r.push(hit ? `arr[${i}] = ${t}. Found.` : `arr[${i}] = ${arr[i]} ≠ ${t}. Move to the next element.`, { hl: [i] });
+      if (hit) { ans = i; break; }
+    }
+    return finish(r, ans, ans >= 0 ? `Found ${t} at index ${ans} after ${r.st.cmp} comparisons.` : `${t} is not in the array (${r.st.cmp} comparisons).`, ans);
+  }
+  function binary(arr, t) {
+    const r = rec(arr), { ans } = bs(r, arr, t);
+    return finish(r, ans, ans >= 0 ? `Found ${t} at index ${ans}.` : `Interval is empty, so ${t} is not present.`, ans);
+  }
+  function orderAgnostic(arr, t) {
+    const r = rec(arr), asc = arr[0] < arr[arr.length - 1];
+    r.push(`arr[0] = ${arr[0]} ${asc ? '<' : '≥'} arr[last] = ${arr[arr.length - 1]}, so the array is treated as ${asc ? 'ascending' : 'descending'}.`, { hl: [0, arr.length - 1] });
+    const { ans } = bs(r, arr, t, { dir: asc ? 1 : -1 });
+    return finish(r, ans, ans >= 0 ? `Found ${t} at index ${ans}.` : `${t} is not present.`, ans);
+  }
+  function ceiling(arr, t) {
+    const r = rec(arr), { ans, s } = bs(r, arr, t);
+    const idx = ans >= 0 ? ans : s < arr.length ? s : -1;
+    return finish(r, idx, idx >= 0 ? `Ceiling of ${t} is ${arr[idx]} at index ${idx}` + (ans < 0 ? ' (the final value of start).' : ' (exact match).') : `${t} is larger than every element, so there is no ceiling.`, idx);
+  }
+  function floor(arr, t) {
+    const r = rec(arr), { ans, e } = bs(r, arr, t);
+    const idx = ans >= 0 ? ans : e;
+    return finish(r, idx, idx >= 0 ? `Floor of ${t} is ${arr[idx]} at index ${idx}` + (ans < 0 ? ' (the final value of end).' : ' (exact match).') : `${t} is smaller than every element, so there is no floor.`, idx);
+  }
+  function firstLast(arr, t, wantCount) {
+    const r = rec(arr);
+    r.push('Pass 1: find the FIRST occurrence (keep searching left after a match).', {});
+    const f = bs(r, arr, t, { mode: 'first' }).ans;
+    r.push('Pass 2: find the LAST occurrence (keep searching right after a match).', {});
+    const l = bs(r, arr, t, { mode: 'last' }).ans;
+    if (wantCount) { const c = f < 0 ? 0 : l - f + 1; return finish(r, c, f < 0 ? `${t} is absent, so the count is 0.` : `count = last − first + 1 = ${l} − ${f} + 1 = ${c}.`, f); }
+    return finish(r, [f, l], f < 0 ? `${t} is absent: [-1, -1].` : `First = ${f}, last = ${l}.`, f);
+  }
+  const count = (a, t) => firstLast(a, t, true);
+
+  // Range doubling on a FINITE array that stands in for an "infinite" one (bounds-checked).
+  function infinite(arr, t) {
+    const r = rec(arr), n = arr.length;
+    let s = 0, e = Math.min(1, n - 1);
+    while (e < n - 1 && t > arr[e]) {
+      r.st.cmp++;
+      r.push(`${t} > arr[${e}] = ${arr[e]}, so the target is beyond this box. Double the range.`, { start: s, end: e, hl: [e] });
+      const size = e - s + 1; s = e + 1; e = Math.min(e + size * 2, n - 1);
+    }
+    r.push(`Range [${s}, ${e}] may contain the target. Now run binary search inside it.`, { start: s, end: e });
+    const { ans } = bs(r, arr, t, { lo: s, hi: e });
+    return finish(r, ans, ans >= 0 ? `Found ${t} at index ${ans}.` : `${t} is not present.`, ans);
+  }
+
+  function peakCore(r, arr) {
+    let s = 0, e = arr.length - 1;
+    while (s < e) {
+      const m = s + ((e - s) >> 1); r.st.cmp++;
+      const at = { start: s, end: e, mid: m, hl: [m, m + 1] };
+      if (arr[m] > arr[m + 1]) { r.push(`arr[${m}] = ${arr[m]} > arr[${m + 1}] = ${arr[m + 1]}: descending slope. Peak is at mid or to its left (end = mid).`, at); e = m; }
+      else { r.push(`arr[${m}] = ${arr[m]} < arr[${m + 1}] = ${arr[m + 1]}: ascending slope. Peak is to the right (start = mid + 1).`, at); s = m + 1; }
+    }
+    return s;
+  }
+  function peak(arr) {
+    const r = rec(arr), p = peakCore(r, arr);
+    r.push(`start = end = ${p}`, { start: p, end: p, mid: p });
+    return finish(r, p, `Peak is ${arr[p]} at index ${p}.`, p);
+  }
+  function mountainSearch(arr, t) {
+    const r = rec(arr), p = peakCore(r, arr);
+    r.push(`Peak found at index ${p}. Search the ascending part [0, ${p}] first.`, { start: 0, end: p, mid: p });
+    let ans = bs(r, arr, t, { lo: 0, hi: p, dir: arr[0] < arr[p] ? 1 : -1 }).ans;
+    if (ans < 0 && p + 1 < arr.length) {
+      r.push(`Not in the ascending part. Search the descending part [${p + 1}, ${arr.length - 1}].`, { start: p + 1, end: arr.length - 1 });
+      ans = bs(r, arr, t, { lo: p + 1, hi: arr.length - 1, dir: -1 }).ans;
+    }
+    return finish(r, ans, ans >= 0 ? `Found ${t} at index ${ans}.` : `${t} is not in the mountain array.`, ans);
+  }
+
+  // Pivot finder ported from RBS.java / CountRBS.java (distinct values). Returns index of the largest value, or -1 if not rotated.
+  function pivotCore(r, arr) {
+    let s = 0, e = arr.length - 1;
+    while (s <= e) {
+      const m = s + ((e - s) >> 1); r.st.cmp++;
+      const at = { start: s, end: e, mid: m, hl: [m] };
+      if (m < e && arr[m] > arr[m + 1]) { r.push(`arr[${m}] = ${arr[m]} > arr[${m + 1}] = ${arr[m + 1]}: the drop is here, so the pivot (largest value) is ${m}.`, at); return m; }
+      if (m > s && arr[m] < arr[m - 1]) { r.push(`arr[${m}] = ${arr[m]} < arr[${m - 1}] = ${arr[m - 1]}: the drop is just left of mid, so the pivot is ${m - 1}.`, at); return m - 1; }
+      if (arr[s] >= arr[m]) { r.push(`arr[start] = ${arr[s]} ≥ arr[mid] = ${arr[m]}: the left part contains the drop (end = mid − 1).`, at); e = m - 1; }
+      else { r.push(`arr[start] = ${arr[s]} < arr[mid] = ${arr[m]}: the left part is sorted, so the drop is on the right (start = mid + 1).`, at); s = m + 1; }
+    }
+    return -1;
+  }
+  function rotatedSearch(arr, t) {
+    const r = rec(arr), n = arr.length, p = pivotCore(r, arr);
+    let ans;
+    if (p === -1) { r.push('No drop found: the array is not rotated. Run plain binary search.', {}); ans = bs(r, arr, t).ans; }
+    else {
+      r.push(`Pivot = index ${p} (value ${arr[p]}). The array is two sorted parts: [0, ${p}] and [${p + 1}, ${n - 1}].`, { start: 0, end: n - 1, mid: p });
+      if (arr[p] === t) { r.push(`The pivot itself equals ${t}.`, { hl: [p] }); ans = p; }
+      else if (t >= arr[0]) { r.push(`${t} ≥ arr[0] = ${arr[0]}, so it can only be in the left part [0, ${p - 1}].`, { start: 0, end: p - 1 }); ans = bs(r, arr, t, { lo: 0, hi: p - 1 }).ans; }
+      else { r.push(`${t} < arr[0] = ${arr[0]}, so it can only be in the right part [${p + 1}, ${n - 1}].`, { start: p + 1, end: n - 1 }); ans = bs(r, arr, t, { lo: p + 1, hi: n - 1 }).ans; }
+    }
+    return finish(r, ans, ans >= 0 ? `Found ${t} at index ${ans}.` : `${t} is not present.`, ans);
+  }
+  function rotationCount(arr) {
+    const r = rec(arr), p = pivotCore(r, arr), c = p + 1;
+    return finish(r, c, p < 0 ? 'No pivot: 0 rotations.' : `Rotations = pivot + 1 = ${p} + 1 = ${c}.`, p);
+  }
+  function findMin(arr) {
+    const r = rec(arr); let mi = 0;
+    for (let i = 0; i < arr.length; i++) {
+      r.st.cmp++;
+      const better = arr[i] < arr[mi]; if (better) mi = i;
+      r.push(better ? `arr[${i}] = ${arr[i]} is smaller than the old minimum. New minimum.` : `arr[${i}] = ${arr[i]} is not smaller than ${arr[mi]}. Keep the minimum.`, { hl: [i], found: -1 });
+    }
+    return finish(r, arr[mi], `Minimum is ${arr[mi]} at index ${mi}.`, mi);
+  }
+  function digitCount(n) { n = Math.abs(n); let d = 0; do { d++; n = Math.floor(n / 10); } while (n > 0); return d; } // 0 has 1 digit
+  function evenDigits(arr) {
+    const r = rec(arr); let c = 0;
+    arr.forEach((v, i) => {
+      r.st.cmp++; const d = digitCount(v), ev = d % 2 === 0; if (ev) c++;
+      r.push(`${v} has ${d} digit${d > 1 ? 's' : ''}: ${ev ? 'even, count = ' + c : 'odd, skip'}.`, { hl: [i] });
+    });
+    return finish(r, c, `${c} number${c === 1 ? '' : 's'} with an even number of digits.`);
+  }
+
+  SL.searching = { rotatedSearch, rotationCount, findMin, evenDigits, linear, binary, orderAgnostic, ceiling, floor, firstLast, count, infinite, peak, mountainSearch };
+  if (typeof module !== 'undefined') module.exports = SL.searching;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script><script>
+/* SEARCHLAB – sorting. Only Bubble Sort exists in the original Java repo, so only it is implemented. */
+(function (g) {
+  'use strict';
+  const SL = (g.SL = g.SL || {});
+  function bubble(input) {
+    const arr = input.slice(), n = arr.length, steps = [];
+    let cmp = 0, swaps = 0;
+    const push = (msg, p) => steps.push(Object.assign({ arr: arr.slice(), msg, cmp, swaps }, p));
+    push('Initial array. Each pass bubbles the largest remaining value to the end.', {});
+    for (let i = 0; i < n; i++) {
+      let swapped = false;
+      for (let j = 1; j < n - i; j++) {
+        cmp++;
+        if (arr[j] < arr[j - 1]) {
+          const t = arr[j]; arr[j] = arr[j - 1]; arr[j - 1] = t; swaps++; swapped = true;
+          push(`arr[${j}] < arr[${j - 1}]: swap them.`, { hl: [j - 1, j], sortedFrom: n - i });
+        } else push(`arr[${j - 1}] ≤ arr[${j}]: already in order, no swap.`, { hl: [j - 1, j], sortedFrom: n - i });
+      }
+      if (!swapped) { push(`Pass ${i + 1} made no swaps, so the array is sorted. Stop early.`, { sortedFrom: 0 }); break; }
+      push(`Pass ${i + 1} done: index ${n - i - 1} is in its final place.`, { sortedFrom: n - i - 1 });
+    }
+    const last = steps[steps.length - 1];
+    last.done = true; last.sortedFrom = 0;
+    return { steps, result: arr, text: `Sorted with ${cmp} comparisons and ${swaps} swaps.` };
+  }
+  SL.sorting = { bubble };
+  if (typeof module !== 'undefined') module.exports = SL.sorting;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* SEARCHLAB – input parsing and prerequisite checks. */
+(function (g) {
+  'use strict';
+  const SL = (g.SL = g.SL || {});
+  const INT = /^[+-]?\d{1,9}$/;
+  function parseArray(text) {
+    const parts = String(text).split(/[,\s]+/).filter(Boolean);
+    if (!parts.length) return { error: 'The array is empty. Enter integers separated by commas, e.g. 4, 8, 15, 16.' };
+    const bad = parts.find(p => !INT.test(p));
+    if (bad !== undefined) return { error: `"${bad}" is not a whole number. Use integers only, separated by commas.` };
+    if (parts.length > 40) return { error: 'Use at most 40 elements so the visualization stays readable.' };
+    return { arr: parts.map(Number) };
+  }
+  function parseTarget(text) {
+    const s = String(text).trim();
+    return INT.test(s) ? { target: Number(s) } : { error: 'Target must be a whole number, e.g. 23 or -4.' };
+  }
+  const nonDec = a => a.every((v, i) => i === 0 || a[i - 1] <= v);
+  const nonInc = a => a.every((v, i) => i === 0 || a[i - 1] >= v);
+  function isMountain(a) {
+    if (a.length < 3) return false;
+    let i = 0;
+    while (i + 1 < a.length && a[i] < a[i + 1]) i++;
+    if (i === 0 || i === a.length - 1) return false;
+    while (i + 1 < a.length && a[i] > a[i + 1]) i++;
+    return i === a.length - 1;
+  }
+  function isRotated(a) {
+    if (new Set(a).size !== a.length) return false;
+    let d = 0; for (let i = 1; i < a.length; i++) if (a[i - 1] > a[i]) d++;
+    return d === 0 || (d === 1 && a[a.length - 1] < a[0]);
+  }
+  // needs: 'none' | 'sorted' | 'sortedAny' | 'mountain'. Returns '' when valid.
+  function check(needs, arr) {
+    if (needs === 'sorted' && !nonDec(arr)) return 'This algorithm needs an array sorted in ascending order (duplicates allowed). Sort it first or use "Random".';
+    if (needs === 'sortedAny' && !nonDec(arr) && !nonInc(arr)) return 'Order-agnostic search needs a fully ascending or fully descending array.';
+    if (needs === 'mountain' && !isMountain(arr)) return 'A mountain array has at least 3 elements, strictly increases to a peak, then strictly decreases (e.g. 1, 3, 5, 4, 2).';
+    if (needs === 'rotated' && !isRotated(arr)) return 'Needs a rotated ascending array with distinct values, e.g. 4, 5, 6, 7, 0, 1, 2 (a plain ascending array is also fine).';
+    return '';
+  }
+  SL.validate = { parseArray, parseTarget, check, isMountain, isRotated };
+  if (typeof module !== 'undefined') module.exports = SL.validate;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script><script>
+/* SEARCHLAB – reusable step player. Works on any array of step snapshots. */
+(function (g) {
+  'use strict';
+  const SL = (g.SL = g.SL || {});
+  class Player {
+    constructor(steps, onChange) { this.steps = steps; this.idx = 0; this.speed = 600; this.timer = null; this.onChange = onChange || function () {}; }
+    get step() { return this.steps[this.idx]; }
+    get playing() { return this.timer !== null; }
+    get atEnd() { return this.idx >= this.steps.length - 1; }
+    _emit() { this.onChange(this.step, this.idx, this); }
+    goto(i) { this.idx = Math.max(0, Math.min(this.steps.length - 1, i)); this._emit(); }
+    next() { this.goto(this.idx + 1); }
+    prev() { this.goto(this.idx - 1); }
+    tick() { this.next(); if (this.atEnd) this.pause(); }
+    play() {
+      if (this.playing) return;
+      if (this.atEnd) this.idx = 0;
+      this.timer = setInterval(() => this.tick(), this.speed);
+      this._emit();
+    }
+    pause() { if (this.timer !== null) { clearInterval(this.timer); this.timer = null; } this._emit(); }
+    reset() { this.pause(); this.goto(0); }       // back to the untouched input, paused
+    restart() { this.reset(); this.play(); }       // back to start and play again
+    runAll() { this.pause(); this.goto(this.steps.length - 1); }
+    setSpeed(ms) { this.speed = ms; if (this.playing) { clearInterval(this.timer); this.timer = setInterval(() => this.tick(), ms); } }
+  }
+  SL.Player = Player;
+  if (typeof module !== 'undefined') module.exports = Player;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* SEARCHLAB – algorithm catalog: metadata, theory text and the Java file each module comes from. */
+(function (g) {
+  'use strict';
+  const SL = (g.SL = g.SL || {});
+  const A = () => SL.searching, B = () => SL.sorting;
+  const LOG = { best: 'O(1)', avg: 'O(log n)', worst: 'O(log n)', space: 'O(1)' };
+  const LOGN = { best: 'O(log n)', avg: 'O(log n)', worst: 'O(log n)', space: 'O(1)' };
+  SL.catalog = [
+    { id: 'linear', name: 'Linear Search', cat: 'Searching', java: 'Linear_search/LinearSearch.java', needs: 'none', tgt: true, run: (a, t) => A().linear(a, t),
+      ex: [[76, 85, 83, 28, 29, 24, 95, 56, 87], 87], time: { best: 'O(1)', avg: 'O(n)', worst: 'O(n)', space: 'O(1)' },
+      what: 'Finds a target by checking elements one at a time, from index 0.',
+      how: 'for i in 0..n-1: if arr[i] == target return i\nreturn -1',
+      use: 'Unsorted or tiny arrays, or when you search only once.', mistakes: 'Forgetting to return -1 when the target is absent.',
+      edge: 'Duplicates (returns the first match), negative values, absent target.', related: 'Binary Search' },
+    { id: 'binary', name: 'Binary Search', cat: 'Searching', java: 'Binary_search/BinarySearch.java', needs: 'sorted', tgt: true, run: (a, t) => A().binary(a, t),
+      ex: [[-34, -23, -12, -1, 4, 8, 34, 56, 76], 8], time: LOG,
+      what: 'Finds a target in a sorted array by halving the search interval each step.',
+      how: 'start = 0, end = n-1\nwhile start <= end:\n  mid = start + (end-start)/2\n  if target < arr[mid]: end = mid-1\n  else if target > arr[mid]: start = mid+1\n  else return mid\nreturn -1',
+      use: 'Sorted data and repeated lookups.', mistakes: 'Using (start+end)/2 (can overflow in Java), end = mid instead of mid-1, running on unsorted data.',
+      edge: 'One element, target below min or above max, duplicates (any matching index may be returned).', related: 'Linear Search, Order-Agnostic, Ceiling, Floor' },
+    { id: 'orderAgnostic', name: 'Order-Agnostic Binary Search', cat: 'Searching', java: 'Binary_search/OrderAgnostic.java', needs: 'sortedAny', tgt: true, run: (a, t) => A().orderAgnostic(a, t),
+      ex: [[34, 23, 12, 1, -4, -8, -34, -56, -76], 23], time: LOG,
+      what: 'Binary search that works on ascending or descending arrays.',
+      how: 'isAsc = arr[start] < arr[end]\nbinary search, but if descending flip the < and > decisions',
+      use: 'When you do not know the sort direction.', mistakes: 'Flipping only one of the two branches.',
+      edge: 'All-equal array (treated as descending, still correct), one element.', related: 'Binary Search, Search in Mountain Array' },
+    { id: 'ceiling', name: 'Ceiling', cat: 'Searching', java: 'Binary_search/Ceiling.java', needs: 'sorted', tgt: true, run: (a, t) => A().ceiling(a, t),
+      ex: [[-34, -23, -12, -1, 4, 8, 34, 56, 76], 5], time: LOG,
+      what: 'Smallest element that is greater than or equal to the target.',
+      how: 'binary search; on an exact match return mid\nwhen the loop ends, start is the ceiling index\nif start == n there is no ceiling',
+      use: 'Next available slot, round-up lookups.', mistakes: 'Not handling target > max (start becomes n).',
+      edge: 'Target above max: your Java returns n; SEARCHLAB returns -1 for "none".', related: 'Floor, Binary Search' },
+    { id: 'floor', name: 'Floor', cat: 'Searching', java: 'Binary_search/Floor.java', needs: 'sorted', tgt: true, run: (a, t) => A().floor(a, t),
+      ex: [[-34, -23, -12, -1, 4, 8, 34, 56, 76], 5], time: LOG,
+      what: 'Greatest element that is less than or equal to the target.',
+      how: 'binary search; on an exact match return mid\nwhen the loop ends, end is the floor index\nif end == -1 there is no floor',
+      use: 'Round-down lookups, nearest lower value.', mistakes: 'Returning start instead of end.', edge: 'Target below min gives -1.', related: 'Ceiling, Binary Search' },
+    { id: 'firstLast', name: 'First and Last Occurrence', cat: 'Searching', java: 'Binary_search/StartEnd.java', needs: 'sorted', tgt: true, run: (a, t) => A().firstLast(a, t),
+      ex: [[4, 5, 8, 8, 8, 8, 9, 21, 22], 8], time: LOGN,
+      what: 'Finds the first and last index of a value in a sorted array with duplicates.',
+      how: 'search(findStart):\n  on a match: ans = mid\n    findStart ? end = mid-1 : start = mid+1\nreturn [search(true), search(false)]',
+      use: 'Ranges of equal values.', mistakes: 'Returning at the first match, which loses the boundaries.', edge: 'Absent target gives [-1, -1]; all elements equal.', related: 'Count Occurrences, Binary Search' },
+    { id: 'count', name: 'Count Occurrences', cat: 'Searching', java: 'Binary_search/StartEnd.java (derived)', needs: 'sorted', tgt: true, run: (a, t) => A().count(a, t),
+      ex: [[4, 5, 8, 8, 8, 8, 9, 21, 22], 8], time: LOGN,
+      what: 'Counts how many times a value appears, using first and last occurrence. Derived module: it is not a separate file in your Java repo.',
+      how: 'first = search(target, true)\nlast = search(target, false)\nreturn first == -1 ? 0 : last - first + 1',
+      use: 'Frequency in sorted data without scanning it.', mistakes: 'Forgetting the +1.', edge: 'Absent target gives 0.', related: 'First and Last Occurrence' },
+    { id: 'infinite', name: 'Search in Infinite Sorted Array', cat: 'Searching', java: 'Binary_search/InfiniteArray.java', needs: 'sorted', tgt: true, run: (a, t) => A().infinite(a, t),
+      ex: [[3, 5, 7, 9, 10, 90, 100, 130, 140, 160, 170], 140], time: { best: 'O(1)', avg: 'O(log p)', worst: 'O(log p)', space: 'O(1)' },
+      what: 'Finds a target when the length is unknown: grow a box until it covers the target, then binary search inside it. A finite array simulates the infinite one; nothing infinite is allocated. p is the target position.',
+      how: 'start = 0, end = 1\nwhile target > arr[end]:\n  start = end+1; end = end + 2*size_of_box\nbinary search in [start, end]',
+      use: 'Streams or arrays with no known length.', mistakes: 'Reading past the end of a finite array (SEARCHLAB clamps end), or returning mid when target < arr[mid].', edge: 'One-element array, target beyond the last element.', related: 'Binary Search' },
+    { id: 'peak', name: 'Peak Index in Mountain Array', cat: 'Searching', java: 'Binary_search/Mountain.java', needs: 'mountain', tgt: false, run: (a) => A().peak(a),
+      ex: [[1, 2, 3, 4, 6, 8, 7, 5, 3, 1]], time: LOGN,
+      what: 'Finds the index of the largest value in an array that rises then falls.',
+      how: 'while start < end:\n  mid\n  if arr[mid] > arr[mid+1]: end = mid\n  else start = mid+1\nreturn start',
+      use: 'Unimodal data.', mistakes: 'end = mid - 1 (can skip the peak).', edge: 'Peak must not be at either end.', related: 'Search in Mountain Array' },
+    { id: 'mountainSearch', name: 'Search in Mountain Array', cat: 'Searching', java: 'Binary_search/SearchInMountain.java', needs: 'mountain', tgt: true, run: (a, t) => A().mountainSearch(a, t),
+      ex: [[2, 4, 6, 8, 10, 9, 7, 3, 1], 3], time: LOGN,
+      what: 'Locates the peak, then searches the ascending side and, if needed, the descending side.',
+      how: 'peak = peakIndex(arr)\nr = orderAgnostic(arr, target, 0, peak)\nif r == -1: r = orderAgnostic(arr, target, peak+1, n-1)',
+      use: 'Unimodal data lookups.', mistakes: 'Searching the second half when the peak is the last index (your Java crashes; SEARCHLAB guards it).', edge: 'Target equals the peak, absent target.', related: 'Peak Index, Order-Agnostic' },
+    { id: 'bubble', name: 'Bubble Sort', cat: 'Sorting', java: 'Sorting/Bubble_sort.java', needs: 'none', tgt: false, run: (a) => B().bubble(a),
+      ex: [[5, 4, 3, 2, 1]], time: { best: 'O(n)', avg: 'O(n²)', worst: 'O(n²)', space: 'O(1)' },
+      what: 'Compares neighbours and swaps them when out of order, so the largest value bubbles to the end each pass.',
+      how: 'for i in 0..n-1:\n  swapped = false\n  for j in 1..n-i-1:\n    if arr[j] < arr[j-1]: swap; swapped = true\n  if not swapped: break',
+      use: 'Teaching, tiny or nearly sorted arrays.', mistakes: 'Omitting the early-exit flag, so sorted input still costs O(n²).', edge: 'One element, sorted (best case), reverse sorted (worst case), duplicates (stable).', related: 'Other sorts are not in your repo yet' },
+    { id: 'rotated', name: 'Search in Rotated Sorted Array', cat: 'Searching', java: 'Binary_search/RBS.java', needs: 'rotated', tgt: true, run: (a, t) => A().rotatedSearch(a, t),
+      ex: [[4, 5, 6, 7, 0, 1, 2, 3], 4], time: LOG,
+      what: 'Searches an ascending array that was rotated: find the pivot (the drop), then binary search the correct sorted part.',
+      how: 'pivot = findPivot(arr)\nif pivot == -1: return binary(arr, target, 0, n-1)\nif arr[pivot] == target: return pivot\nif target >= arr[0]: return binary(arr, target, 0, pivot-1)\nreturn binary(arr, target, pivot+1, n-1)',
+      use: 'Sorted data that was shifted, such as a circular buffer.', mistakes: 'Writing arr[0] < target instead of target >= arr[0]. Your Java does this and misses the target 4 in 4, 5, 6, 7, 0, 1, 2, 3.', edge: 'Not rotated, target equals the pivot or arr[0], absent target. Duplicate values break the pivot logic, so they are rejected.', related: 'Rotation Count, Binary Search' },
+    { id: 'rotationCount', name: 'Rotation Count', cat: 'Searching', java: 'Binary_search/CountRBS.java', needs: 'rotated', tgt: false, run: (a) => A().rotationCount(a),
+      ex: [[4, 5, 6, 7, 0, 1, 2, 3]], time: LOG,
+      what: 'Counts how many times a sorted array was rotated. In your Java the method is named countOccurences, but it counts rotations, not occurrences.',
+      how: 'pivot = findPivot(arr)\nreturn pivot + 1',
+      use: 'Finding where a rotated array starts.', mistakes: 'Forgetting that a non-rotated array has no pivot (answer 0).', edge: 'Not rotated gives 0.', related: 'Search in Rotated Sorted Array' },
+    { id: 'findMin', name: 'Find Minimum', cat: 'Searching', java: 'Linear_search/FindMin.java', needs: 'none', tgt: false, run: (a) => A().findMin(a),
+      ex: [[34, 3, 52, 45, 32, 42, -8, 98]], time: { best: 'O(n)', avg: 'O(n)', worst: 'O(n)', space: 'O(1)' },
+      what: 'Scans the array once, keeping the smallest value seen so far.',
+      how: 'mini = arr[0]\nfor each x in arr: if x < mini: mini = x\nreturn mini',
+      use: 'Any unsorted array.', mistakes: 'Starting mini at 0, which fails when all values are positive.', edge: 'One element, negatives, duplicates. An empty array makes your Java throw; SEARCHLAB asks for input first.', related: 'Linear Search' },
+    { id: 'evenDigits', name: 'Even Digits', cat: 'Searching', java: 'Linear_search/EvenDigits.java', needs: 'none', tgt: false, run: (a) => A().evenDigits(a),
+      ex: [[23, 643, 7533, 744, 234, 11, -22, -234, -2345, 0]], time: { best: 'O(n·d)', avg: 'O(n·d)', worst: 'O(n·d)', space: 'O(1)' },
+      what: 'Counts the numbers that have an even number of digits (sign ignored). d is the digit count, at most 10 for 32-bit ints.',
+      how: 'count = 0\nfor each num: digits = number of digits of |num|\n  if digits % 2 == 0: count++\nreturn count',
+      use: 'Practice with number handling inside a linear scan.', mistakes: 'Using Math.log10(0), which is −∞. Your Java then counts 0 as an even-digit number (it has 1 digit).', edge: 'Zero, negatives. SEARCHLAB gives 5 on your sample array; your Java prints 6.', related: 'Linear Search' },
+  ];
+  if (typeof module !== 'undefined') module.exports = SL.catalog;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script><script>
+/* SEARCHLAB – UI layer. Reads steps from algorithm modules and renders them; contains no algorithm logic. */
+(function () {
+  'use strict';
+  const { catalog, validate: V, Player, searching: S, sorting: B } = SL;
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  let algo = null, player = null, filter = 'All', query = '';
+
+  // ---------- landing + explorer ----------
+  const cats = ['All', ...new Set(catalog.map(a => a.cat))];
+  $('#facts').innerHTML = `<div><b>${catalog.length}</b><span>algorithms</span></div><div><b>${cats.length - 1}</b><span>categories: ${cats.slice(1).join(', ')}</span></div><div><b>${new Set(catalog.map(a => a.java.split(' ')[0])).size}</b><span>Java files mapped</span></div>`;
+  $('#heroDemo').innerHTML = [2, 5, 8, 13, 21, 34, 55].map((v, i) => `<div class="cell ${i === 3 ? 'mid' : i < 3 ? 'out' : 'in'}"><span class="i">${i}</span><span class="v">${v}</span><span class="m">${i === 3 ? 'mid' : ''}</span></div>`).join('');
+  $('#chips').innerHTML = cats.map(c => `<button class="chip${c === filter ? ' on' : ''}" data-c="${c}">${c}</button>`).join('');
+  function renderList() {
+    const items = catalog.filter(a => (filter === 'All' || a.cat === filter) && a.name.toLowerCase().includes(query));
+    $('#list').innerHTML = items.map(a => `<button class="item${algo && algo.id === a.id ? ' on' : ''}" data-id="${a.id}"><b>${a.name}</b><small>${a.java}</small></button>`).join('') || '<p class="mut">No algorithm matches.</p>';
+  }
+  $('#chips').onclick = e => { if (e.target.dataset.c) { filter = e.target.dataset.c; document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c.dataset.c === filter)); renderList(); } };
+  $('#q').oninput = e => { query = e.target.value.trim().toLowerCase(); renderList(); };
+  $('#list').onclick = e => { const b = e.target.closest('.item'); if (b) select(b.dataset.id); };
+
+  function select(id) {
+    algo = catalog.find(a => a.id === id);
+    $('#work').hidden = false; $('#empty').hidden = true;
+    $('#wTitle').textContent = algo.name; $('#wJava').textContent = algo.java;
+    $('#tgtWrap').hidden = !algo.tgt;
+    $('#learn').innerHTML = [['What it does', algo.what], ['When to use it', algo.use], ['Common mistakes', algo.mistakes], ['Edge cases', algo.edge], ['Related', algo.related]].map(([k, v]) => `<p><b>${k}:</b> ${esc(v)}</p>`).join('');
+    $('#pseudo').textContent = algo.how;
+    const t = algo.time;
+    $('#theory').innerHTML = `<dt>Best</dt><dd>${t.best}</dd><dt>Average</dt><dd>${t.avg}</dd><dt>Worst</dt><dd>${t.worst}</dd><dt>Space</dt><dd>${t.space}</dd><dt>Needs</dt><dd>${{ none: 'nothing', sorted: 'ascending order', sortedAny: 'sorted (either way)', mountain: 'mountain shape', rotated: 'rotated ascending order' }[algo.needs]}</dd>`;
+    renderList(); loadExample();
+  }
+  function loadExample() { $('#arrIn').value = algo.ex[0].join(', '); if (algo.tgt) $('#tgtIn').value = algo.ex[1]; load(); }
+
+  // ---------- input ----------
+  function randomArray(n) {
+    const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1)), asc = (a, b) => a - b;
+    if (algo.needs === 'rotated') {
+      const v = [...new Set(Array.from({ length: n * 3 }, () => rnd(-30, 99)))].sort(asc).slice(0, Math.max(2, n)), k = Math.floor(Math.random() * v.length);
+      return v.slice(k).concat(v.slice(0, k));
+    }
+    if (algo.needs === 'mountain') {
+      n = Math.max(3, n); const v = [...new Set(Array.from({ length: n * 4 }, () => rnd(-30, 99)))].sort(asc).slice(-n), top = v.pop();
+      const p = 1 + Math.floor(Math.random() * Math.max(1, v.length - 1)), rest = v.sort(() => Math.random() - .5);
+      return [...rest.slice(0, p).sort(asc), top, ...rest.slice(p).sort((x, y) => y - x)];
+    }
+    const a = Array.from({ length: n }, () => rnd(-20, 40));
+    if (algo.needs === 'sorted') a.sort(asc); else if (algo.needs === 'sortedAny' && Math.random() < .5) a.sort(asc); else if (algo.needs === 'sortedAny') a.sort((x, y) => y - x);
+    return a;
+  }
+  $('#rand').onclick = () => {
+    const n = Math.min(40, Math.max(1, parseInt($('#sizeIn').value) || 12)), a = randomArray(n);
+    $('#arrIn').value = a.join(', '); if (algo.tgt) $('#tgtIn').value = a[Math.floor(Math.random() * a.length)]; load();
+  };
+  $('#example').onclick = loadExample; $('#load').onclick = load;
+  $('#arrIn').onkeydown = $('#tgtIn').onkeydown = e => { if (e.key === 'Enter') load(); };
+
+  function load() {
+    if (player) player.pause();
+    const err = m => { $('#err').textContent = m; return false; };
+    const pa = V.parseArray($('#arrIn').value); if (pa.error) return err(pa.error);
+    let target; if (algo.tgt) { const pt = V.parseTarget($('#tgtIn').value); if (pt.error) return err(pt.error); target = pt.target; }
+    const bad = V.check(algo.needs, pa.arr); if (bad) return err(bad);
+    err('');
+    const out = algo.run(pa.arr.slice(), target); // copy: the parsed input is never mutated
+    player = new Player(out.steps, draw); player.setSpeed(speedMs()); player.goto(0);
+  }
+
+  // ---------- rendering ----------
+  function draw(step, idx, p) {
+    const last = p.steps.length - 1;
+    $('#cells').innerHTML = step.arr.map((v, i) => {
+      const c = ['cell'];
+      if (step.start !== undefined) c.push(i >= step.start && i <= step.end ? 'in' : 'out');
+      if (step.hl && step.hl.includes(i)) c.push('cur');
+      if (step.mid === i) c.push('mid');
+      if (step.sortedFrom !== undefined && i >= step.sortedFrom) c.push('sorted');
+      if (step.done && step.found === i) c.push('found');
+      const tags = [step.start === i ? 'S' : '', step.mid === i ? 'M' : '', step.end === i ? 'E' : ''].join('');
+      return `<div class="${c.join(' ')}"><span class="i">${i}</span><span class="v">${v}</span><span class="m">${tags}</span></div>`;
+    }).join('');
+    $('#msg').textContent = step.msg;
+    $('#obs').innerHTML = `<dt>Step</dt><dd>${idx} / ${last}</dd><dt>Comparisons</dt><dd>${step.cmp}</dd>` + (algo.cat === 'Sorting' ? `<dt>Swaps</dt><dd>${step.swaps}</dd>` : '') + `<dt>Array size</dt><dd>${step.arr.length}</dd><dt>Status</dt><dd>${step.done ? 'finished' : p.playing ? 'running' : 'paused'}</dd>`;
+    $('#play').textContent = p.playing ? 'Pause' : 'Play';
+    $('#prev').disabled = idx === 0; $('#next').disabled = idx === last;
+  }
+  const speedMs = () => 1100 - Number($('#speed').value) * 100;
+  $('#play').onclick = () => player && (player.playing ? player.pause() : player.play());
+  $('#next').onclick = () => player && (player.pause(), player.next());
+  $('#prev').onclick = () => player && (player.pause(), player.prev());
+  $('#reset').onclick = () => player && player.reset();
+  $('#restart').onclick = () => player && player.restart();
+  $('#all').onclick = () => player && player.runAll();
+  $('#speed').oninput = () => player && player.setSpeed(speedMs());
+
+  // ---------- comparison (real counts on identical copies) ----------
+  function compare() {
+    const n = 24, base = Array.from({ length: n }, () => Math.floor(Math.random() * 90) - 20).sort((a, b) => a - b);
+    const present = base[Math.floor(Math.random() * n)], absent = 1000;
+    const row = (name, f) => `<tr><td>${name}</td><td>${f(present).cmp}</td><td>${f(absent).cmp}</td></tr>`;
+    const cmpOf = fn => t => fn(base.slice(), t).steps.at(-1);
+    const shapes = { 'Random': base.slice().sort(() => Math.random() - .5), 'Already sorted': base.slice(), 'Reverse sorted': base.slice().reverse(), 'Many duplicates': base.map(v => v % 4) };
+    $('#cmp').innerHTML = `<table><tr><th>Search on a sorted array of ${n}</th><th>Comparisons (target present: ${present})</th><th>Comparisons (target absent)</th></tr>${row('Linear Search', cmpOf(S.linear))}${row('Binary Search', cmpOf(S.binary))}</table>
+    <table><tr><th>Bubble Sort, ${n} elements</th><th>Comparisons</th><th>Swaps</th></tr>${Object.entries(shapes).map(([k, a]) => { const s = B.bubble(a).steps.at(-1); return `<tr><td>${k}</td><td>${s.cmp}</td><td>${s.swaps}</td></tr>`; }).join('')}</table>
+    <p class="note">Only Bubble Sort exists in your repo, so sorting is compared across input shapes rather than across algorithms. Add more sorts to Sorting/ and they can join this table.</p>`;
+  }
+  $('#cmpRun').onclick = compare; compare(); renderList();
+})();
+
+</script>
+</body>
+</html>
